@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Проверка переводов EN → RU</title>
-<meta name="description" content="Загрузите английский документ — через час рядом появится русский перевод с правками в режиме исправлений Word.">
+<title>Перевод документов с проверкой</title>
+<meta name="description" content="Загрузите документ Word, выберите язык — и получите перевод DeepL с правками Claude в режиме исправлений Word.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700&family=Inter:wght@400;600&display=swap">
 <style>
@@ -56,6 +56,20 @@
   summary{cursor:pointer;font-weight:600;color:var(--ink)}
   details p{margin:10px 0 0}
 
+
+  .quota{margin-top:28px;max-width:520px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:18px 20px}
+  .quota[hidden]{display:none}
+  .quota .q-top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+  .quota .q-label{font-size:14px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#9DB8F2}
+  .quota .q-num{font:700 28px/1 Rubik,Arial,sans-serif;color:#FBFBF8}
+  .quota .q-num small{font:400 16px Inter,Arial,sans-serif;color:#C9D4E8}
+  .quota .q-bar{height:10px;background:rgba(255,255,255,.14);border-radius:6px;margin:14px 0 10px;overflow:hidden}
+  .quota .q-fill{height:100%;background:#5FBF86;border-radius:6px;transition:width .4s}
+  .quota.low .q-fill{background:#E8A23A}
+  .quota.out .q-fill{background:#E5604A}
+  .quota .q-note{font-size:14px;color:#9FAECB;margin:0}
+  .quota .q-warn{font-size:15px;color:#FBD9A8;margin:8px 0 0}
+
   footer{border-top:1px solid var(--line);padding:28px 0 40px;font-size:14px;color:var(--muted)}
 
   @media (max-width:760px){
@@ -70,14 +84,23 @@
 
 <header class="hero">
   <div class="wrap">
-    <span class="tag">Перевод EN → RU с проверкой</span>
-    <h1>Загрузите английский документ — через час получите проверенный перевод</h1>
+    <span class="tag">Перевод на любой язык с проверкой</span>
+    <h1>Загрузите документ, выберите язык — и получите проверенный перевод</h1>
     <p>Документ переводит DeepL, а Claude проверяет перевод: исправляет термины, грамматику и стиль в режиме исправлений Word и отмечает места, которые нужно уточнить у автора.</p>
-    <a class="btn" href="https://drive.google.com/drive/folders/1_iOy0djPnOLS3YeHE1Ln1oC12UJy1tXt" target="_blank" rel="noopener">
+    <a class="btn" href="https://docs.google.com/forms/d/e/1FAIpQLSc0zaHdhh7Q1d5RFZ6yHpqklKwPXIdzZUUWuH6gF1j9dAmwqg/viewform" target="_blank" rel="noopener">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M6 10l6-6 6 6"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
       Загрузить документ
     </a>
-    <p class="hint">Откроется папка «Переводы на проверку» в Google Drive. Нужен аккаунт Google, которому открыт доступ к папке.</p>
+    <p class="hint">Откроется Google Форма. Для загрузки файла нужен аккаунт Google.</p>
+    <div class="quota" id="quota" hidden aria-live="polite">
+      <div class="q-top">
+        <span class="q-label" id="q-month">Лимит переводов</span>
+        <span class="q-num"><span id="q-left">—</span> <small id="q-of">из 100 осталось</small></span>
+      </div>
+      <div class="q-bar" role="progressbar" aria-label="Использовано файлов" aria-valuemin="0" id="q-bar"><div class="q-fill" id="q-fill" style="width:0"></div></div>
+      <p class="q-note" id="q-note"></p>
+      <p class="q-warn" id="q-warn" hidden></p>
+    </div>
   </div>
 </header>
 
@@ -86,9 +109,9 @@
   <div class="wrap">
     <h2>Как это работает</h2>
     <ol class="steps">
-      <li><h3>Загрузите файл</h3><p>Перетащите английский <code>.docx</code> или Google Документ в открывшуюся папку.</p></li>
-      <li><h3>Подождите</h3><p>Папка проверяется по будням каждый час, с 9:18 до 17:18 (время амстердамское).</p></li>
-      <li><h3>Заберите перевод</h3><p>В той же папке появится файл <code>название RU (проверено).docx</code>, а на вашу почту придёт отчёт.</p></li>
+      <li><h3>Заполните форму</h3><p>Загрузите документ <code>.docx</code> и выберите, на какой язык его перевести. Язык оригинала определится сам.</p></li>
+      <li><h3>Подождите</h3><p>Заявки обрабатываются по будням каждый час, с 1:30 до 9:30 (время амстердамское).</p></li>
+      <li><h3>Получите письмо</h3><p>На почту, с которой вы заполнили форму, придёт ссылка на файл <code>название DE (проверено).docx</code> и список замечаний.</p></li>
       <li><h3>Примите правки</h3><p>Откройте файл в Word, просмотрите исправления и прочитайте комментарии.</p></li>
     </ol>
   </div>
@@ -98,7 +121,7 @@
   <div class="wrap">
     <h2>Что вы получите</h2>
     <div class="example" style="margin-bottom:20px">
-      <span class="file">Инструкция HC-40</span><span class="arrow">→</span><span class="file out">Инструкция HC-40 RU (проверено).docx</span>
+      <span class="file">Инструкция HC-40.docx</span><span class="arrow">→ немецкий →</span><span class="file out">Инструкция HC-40 DE (проверено).docx</span>
     </div>
     <div class="grid2">
       <div class="card">
@@ -124,8 +147,9 @@
       <div class="card">
         <h3>Подходит</h3>
         <ul>
-          <li>Документы на английском языке</li>
-          <li>Форматы: <code>.docx</code> и Google Документы</li>
+          <li>Документы на любом языке, который поддерживает DeepL</li>
+          <li>Перевод на любой из этих языков: выберите в списке или впишите в поле «Другой»</li>
+          <li>Формат: документ Word <code>.docx</code></li>
           <li>Любой объём: размер файла на лимит не влияет</li>
         </ul>
       </div>
@@ -134,7 +158,8 @@
         <ul>
           <li>На всех — 100 файлов в месяц, каждый файл расходует одну единицу</li>
           <li>Несколько коротких текстов лучше объединить в один документ</li>
-          <li>Не загружайте один и тот же файл повторно и не переименовывайте результаты</li>
+          <li>Не отправляйте один и тот же файл повторно</li>
+          <li>Не загружайте документы с паролями, персональными данными и другой конфиденциальной информацией</li>
         </ul>
       </div>
     </div>
@@ -144,11 +169,12 @@
 <section style="padding-top:0">
   <div class="wrap">
     <h2>Вопросы</h2>
-    <details><summary>Прошёл час, а перевода нет</summary><p>Проверьте, что сейчас рабочий день и время между 9:18 и 17:18. За один запуск обрабатывается не больше 10 файлов, остальные уходят в следующий час. Если перевода нет дольше двух часов, напишите владельцу папки.</p></details>
-    <details><summary>Куда придёт отчёт?</summary><p>На адрес аккаунта Google, с которого вы загрузили файл. В письме ссылка на перевод, краткий итог и список замечаний: что исправлено и почему.</p></details>
-    <details><summary>Кнопка открывает «Нет доступа»</summary><p>Попросите владельца папки открыть доступ вашему аккаунту Google. Доступ выдаётся по адресу почты, а не по ссылке.</p></details>
-    <details><summary>Можно ли перевести на другой язык или с русского?</summary><p>Пока нет: проверка настроена только на перевод с английского на русский. Документы на других языках пропускаются.</p></details>
-    <details><summary>Нужен ли мне Claude или DeepL?</summary><p>Нет. Достаточно доступа к папке на Google Drive. Перевод и проверка выполняются автоматически.</p></details>
+    <details><summary>Отправил форму, а письма нет</summary><p>Заявки обрабатываются по будням с 1:30 до 9:30 по Амстердаму. Отправленные позже или в выходные будут обработаны в ближайший рабочий час. За один запуск обрабатывается не больше 10 файлов, остальные уходят в следующий час. Проверьте папку «Спам». Если письма нет дольше двух часов в рабочее время, напишите владельцу формы.</p></details>
+    <details><summary>Куда придёт отчёт?</summary><p>На адрес аккаунта Google, с которого вы заполнили форму. В письме ссылка на перевод, краткий итог и список замечаний: что исправлено и почему.</p></details>
+    <details><summary>Ссылка из письма открывает «Нет доступа»</summary><p>Откройте её, войдя в тот же аккаунт Google, с которого заполняли форму: доступ к переводу выдаётся только этому адресу.</p></details>
+    <details><summary>Нужного языка нет в списке</summary><p>Выберите «Другой» и напишите язык в следующем поле — как угодно, хоть по-английски. Если DeepL его не поддерживает, вам придёт письмо об этом, а лимит не будет потрачен.</p></details>
+    <details><summary>Откуда цифра лимита?</summary><p>Счётчик обновляется после каждого запуска обработки и учитывает файлы, переведённые через форму и общую папку. Переводы, сделанные вручную на сайте DeepL, в нём не видны, поэтому реальный остаток может быть немного меньше.</p></details>
+    <details><summary>Нужен ли мне Claude или DeepL?</summary><p>Нет. Достаточно аккаунта Google, чтобы заполнить форму. Перевод и проверка выполняются автоматически.</p></details>
   </div>
 </section>
 </main>
@@ -157,5 +183,39 @@
   <div class="wrap">Перевод — DeepL, проверка — Claude. Машинный перевод с проверкой не заменяет вычитку специалистом в ответственных документах.</div>
 </footer>
 
+<script>
+(function(){
+  var MONTHS=['январь','февраль','март','апрель','май','июнь','июль','август','сентябрь','октябрь','ноябрь','декабрь'];
+  var MONTHS_GEN=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+  function nowParts(){
+    var f=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Amsterdam',year:'numeric',month:'2-digit'}).formatToParts(new Date());
+    var y=+f.find(function(p){return p.type==='year'}).value, m=+f.find(function(p){return p.type==='month'}).value;
+    return {y:y,m:m,key:y+'-'+(m<10?'0':'')+m};
+  }
+  fetch('usage.json?t='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){
+    var n=nowParts(), limit=+d.limit||100;
+    var used=(d.month===n.key)?Math.max(0,+d.used||0):0;
+    var left=Math.max(0,limit-used);
+    var box=document.getElementById('quota');
+    document.getElementById('q-month').textContent='Лимит на '+MONTHS[n.m-1];
+    document.getElementById('q-left').textContent=left;
+    document.getElementById('q-of').textContent='из '+limit+' осталось';
+    var pct=Math.min(100,used/limit*100);
+    document.getElementById('q-fill').style.width=pct+'%';
+    var bar=document.getElementById('q-bar'); bar.setAttribute('aria-valuemax',limit); bar.setAttribute('aria-valuenow',used);
+    var next=n.m===12?MONTHS_GEN[0]:MONTHS_GEN[n.m];
+    var upd='';
+    if(d.month===n.key&&d.updated){
+      var t=new Date(d.updated);
+      upd=' Обновлено '+t.toLocaleString('ru-RU',{timeZone:'Europe/Amsterdam',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})+'.';
+    }
+    document.getElementById('q-note').textContent='Использовано файлов: '+used+'. Лимит обновится 1 '+next+'.'+upd;
+    var w=document.getElementById('q-warn');
+    if(left===0){box.classList.add('out');w.hidden=false;w.textContent='Лимит на этот месяц исчерпан. Новые заявки будут ждать начала следующего месяца.';}
+    else if(left<=10){box.classList.add('low');w.hidden=false;w.textContent='Лимит почти исчерпан: отправляйте только срочные документы.';}
+    box.hidden=false;
+  }).catch(function(){});
+})();
+</script>
 </body>
 </html>
