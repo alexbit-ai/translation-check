@@ -173,7 +173,7 @@
     <details><summary>Куда придёт отчёт?</summary><p>На адрес аккаунта Google, с которого вы заполнили форму. В письме ссылка на перевод, краткий итог и список замечаний: что исправлено и почему.</p></details>
     <details><summary>Ссылка из письма открывает «Нет доступа»</summary><p>Откройте её, войдя в тот же аккаунт Google, с которого заполняли форму: доступ к переводу выдаётся только этому адресу.</p></details>
     <details><summary>Нужного языка нет в списке</summary><p>Выберите «Другой» и напишите язык в следующем поле — как угодно, хоть по-английски. Если DeepL его не поддерживает, вам придёт письмо об этом, а лимит не будет потрачен.</p></details>
-    <details><summary>Откуда цифра лимита?</summary><p>Счётчик обновляется после каждого запуска обработки и учитывает файлы, переведённые через форму и общую папку. Переводы, сделанные вручную на сайте DeepL, в нём не видны, поэтому реальный остаток может быть немного меньше.</p></details>
+    <details><summary>Откуда цифра лимита?</summary><p>Счётчик обновляется после каждого запуска обработки и учитывает файлы, переведённые через форму и общую папку; время от времени цифру сверяют с кабинетом DeepL. Переводы, сделанные вручную на сайте DeepL между сверками, в нём не видны, поэтому реальный остаток может быть немного меньше. Лимит обновляется 25-го числа каждого месяца.</p></details>
     <details><summary>Нужен ли мне Claude или DeepL?</summary><p>Нет. Достаточно аккаунта Google, чтобы заполнить форму. Перевод и проверка выполняются автоматически.</p></details>
   </div>
 </section>
@@ -185,33 +185,37 @@
 
 <script>
 (function(){
-  var MONTHS=['январь','февраль','март','апрель','май','июнь','июль','август','сентябрь','октябрь','ноябрь','декабрь'];
-  var MONTHS_GEN=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
-  function nowParts(){
-    var f=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Amsterdam',year:'numeric',month:'2-digit'}).formatToParts(new Date());
-    var y=+f.find(function(p){return p.type==='year'}).value, m=+f.find(function(p){return p.type==='month'}).value;
-    return {y:y,m:m,key:y+'-'+(m<10?'0':'')+m};
+  var RESET_DAY=25;
+  var GEN=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+  function pad(n){return (n<10?'0':'')+n}
+  function today(){
+    var f=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Amsterdam',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
+    function g(t){return +f.find(function(p){return p.type===t}).value}
+    return {y:g('year'),m:g('month'),d:g('day')};
   }
+  var t=today(), sy=t.y, sm=t.m;
+  if(t.d<RESET_DAY){sm--; if(sm<1){sm=12;sy--;}}
+  var periodKey=sy+'-'+pad(sm)+'-'+pad(RESET_DAY);
+  var ny=sy, nm=sm+1; if(nm>12){nm=1;ny++;}
+  var endDay=new Date(Date.UTC(ny,nm-1,RESET_DAY-1));
   fetch('usage.json?t='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){
-    var n=nowParts(), limit=+d.limit||100;
-    var used=(d.month===n.key)?Math.max(0,+d.used||0):0;
+    var limit=+d.limit||100;
+    var current=d.period===periodKey;
+    var used=current?Math.max(0,+d.used||0):0;
     var left=Math.max(0,limit-used);
     var box=document.getElementById('quota');
-    document.getElementById('q-month').textContent='Лимит на '+MONTHS[n.m-1];
+    document.getElementById('q-month').textContent='Лимит до '+endDay.getUTCDate()+' '+GEN[endDay.getUTCMonth()];
     document.getElementById('q-left').textContent=left;
     document.getElementById('q-of').textContent='из '+limit+' осталось';
-    var pct=Math.min(100,used/limit*100);
-    document.getElementById('q-fill').style.width=pct+'%';
+    document.getElementById('q-fill').style.width=Math.min(100,used/limit*100)+'%';
     var bar=document.getElementById('q-bar'); bar.setAttribute('aria-valuemax',limit); bar.setAttribute('aria-valuenow',used);
-    var next=n.m===12?MONTHS_GEN[0]:MONTHS_GEN[n.m];
     var upd='';
-    if(d.month===n.key&&d.updated){
-      var t=new Date(d.updated);
-      upd=' Обновлено '+t.toLocaleString('ru-RU',{timeZone:'Europe/Amsterdam',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})+'.';
+    if(current&&d.updated){
+      upd=' Обновлено '+new Date(d.updated).toLocaleString('ru-RU',{timeZone:'Europe/Amsterdam',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})+'.';
     }
-    document.getElementById('q-note').textContent='Использовано файлов: '+used+'. Лимит обновится 1 '+next+'.'+upd;
+    document.getElementById('q-note').textContent='Использовано файлов: '+used+'. Лимит обновится '+RESET_DAY+' '+GEN[nm-1]+'.'+upd;
     var w=document.getElementById('q-warn');
-    if(left===0){box.classList.add('out');w.hidden=false;w.textContent='Лимит на этот месяц исчерпан. Новые заявки будут ждать начала следующего месяца.';}
+    if(left===0){box.classList.add('out');w.hidden=false;w.textContent='Лимит исчерпан. Новые заявки будут ждать '+RESET_DAY+' '+GEN[nm-1]+'.';}
     else if(left<=10){box.classList.add('low');w.hidden=false;w.textContent='Лимит почти исчерпан: отправляйте только срочные документы.';}
     box.hidden=false;
   }).catch(function(){});
