@@ -71,12 +71,12 @@
   .quota .q-warn{font-size:15px;color:#FBD9A8;margin:8px 0 0}
 
 
-  header.hero{position:relative;overflow:hidden;background:#05070d;min-height:620px;display:flex;align-items:center}
+  header.hero{position:relative;overflow:hidden;background:#05070d;min-height:max(620px,calc(min(66vw,1150px)*0.5625 + 48px));display:flex;align-items:center}
   header.hero .wrap{position:relative;z-index:1;max-width:1240px;width:100%}
   header.hero .wrap>*{max-width:500px}
   header.hero h1{font-size:clamp(32px,3.4vw,44px)}
-  .hero-media{position:absolute;top:0;bottom:0;right:0;width:66%;z-index:0;display:flex;align-items:center}
-  .hero-media video,.hero-media img{width:100%;height:auto;aspect-ratio:16/9;display:block;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 24%),linear-gradient(180deg,transparent 0,#000 14%,#000 86%,transparent 100%);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent 0,#000 24%),linear-gradient(180deg,transparent 0,#000 14%,#000 86%,transparent 100%);mask-composite:intersect}
+  .hero-media{position:absolute;top:0;bottom:0;right:0;width:min(66%,1150px);z-index:0;display:flex;align-items:center}
+  .hero-media video,.hero-media img{width:100%;height:auto;aspect-ratio:16/9;display:block;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 24%),linear-gradient(180deg,transparent 0,#000 4%,#000 88%,transparent 100%);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent 0,#000 24%),linear-gradient(180deg,transparent 0,#000 4%,#000 88%,transparent 100%);mask-composite:intersect}
   @media (max-width:1100px){
     header.hero{display:block;min-height:0;padding-top:0!important}
     .hero-media{position:relative;width:auto;margin-bottom:8px}
@@ -238,6 +238,6 @@
   }).catch(function(){});
 })();
 </script>
-<script>{const v=document.querySelector(".hero-media video");if(v&&matchMedia("(prefers-reduced-motion: reduce)").matches){v.removeAttribute("autoplay");v.pause()}}</script>
+<script>{const v=document.querySelector(".hero-media video");if(v){v.muted=true;const go=()=>{const p=v.play();if(p&&p.catch)p.catch(()=>{})};if(v.readyState>=2)go();else v.addEventListener("canplay",go,{once:true});document.addEventListener("visibilitychange",()=>{if(!document.hidden)go()})}}</script>
 </body>
 </html>
